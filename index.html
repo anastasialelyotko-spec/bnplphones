@@ -1,0 +1,848 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>Phone Select</title>
+  <style>
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    :root {
+      --bg: #0e0f12;
+      --bg-2: #17181d;
+      --panel: #1f2127;
+      --panel-2: #2a2c33;
+      --line: rgba(255,255,255,.08);
+      --text: #f5f6f8;
+      --muted: #9b9ea8;
+      --yellow: #f5b825;
+      --yellow-2: #ffcd52;
+      --green: #35b85c;
+      --white: #ffffff;
+      --shadow: 0 18px 40px rgba(0,0,0,.32);
+      --shadow-strong: 0 28px 60px rgba(0,0,0,.42);
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      font-family: Inter, Arial, Helvetica, sans-serif;
+      color: var(--text);
+      background:
+        radial-gradient(circle at 20% 0%, rgba(245,184,37,.08), transparent 22%),
+        linear-gradient(180deg, #0b0c0f 0%, #121318 100%);
+    }
+
+    .app {
+      width: 100%;
+      max-width: 430px;
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: max(14px, env(safe-area-inset-top)) 16px max(18px, env(safe-area-inset-bottom));
+      position: relative;
+      overflow: hidden;
+      background: linear-gradient(180deg, rgba(255,255,255,.01), rgba(255,255,255,0));
+    }
+
+    .screen {
+      display: none;
+      min-height: calc(100vh - 32px);
+      flex-direction: column;
+      gap: 16px;
+      animation: fadeUp .28s ease;
+    }
+
+    .screen.active { display: flex; }
+
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(10px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 2px;
+    }
+
+    .brand {
+      font-size: 29px;
+      font-weight: 900;
+      letter-spacing: -.05em;
+    }
+
+    .icon-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+    }
+
+    .search-bar {
+      height: 50px;
+      border-radius: 16px;
+      background: rgba(255,255,255,.06);
+      border: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 0 14px;
+      color: var(--muted);
+      font-size: 15px;
+    }
+
+    .hero-banner {
+      background: linear-gradient(180deg, #1c1d22, #23252d);
+      border-radius: 26px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-strong);
+      padding: 20px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .hero-banner::before {
+      content: "";
+      position: absolute;
+      width: 180px;
+      height: 180px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(245,184,37,.18), transparent 66%);
+      right: -40px;
+      top: -40px;
+      pointer-events: none;
+    }
+
+    .hero-banner h2 {
+      margin: 0;
+      font-size: 28px;
+      line-height: 1.08;
+      font-weight: 900;
+      letter-spacing: -.05em;
+      max-width: 280px;
+      position: relative;
+      z-index: 1;
+      color: var(--text);
+    }
+
+    .section-title {
+      margin: 4px 0 0;
+      font-size: 28px;
+      line-height: 1;
+      font-weight: 900;
+      letter-spacing: -.05em;
+    }
+
+    .phone-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+
+    .phone-card,
+    .card,
+    .question-card {
+      background: linear-gradient(180deg, #1e2026, #1a1c22);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .phone-card {
+      padding: 12px;
+      cursor: pointer;
+      transition: transform .18s ease, box-shadow .18s ease, border-color .18s ease;
+    }
+
+    .phone-card:active { transform: scale(.985); }
+    .phone-card:hover { border-color: rgba(245,184,37,.28); }
+
+    .thumb {
+      width: 100%;
+      aspect-ratio: 1/1;
+      border-radius: 18px;
+      background: #fff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .thumb img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      mix-blend-mode: multiply;
+    }
+
+    .phone-name {
+      margin-top: 12px;
+      font-size: 15px;
+      line-height: 1.2;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      min-height: 36px;
+      color: #ffffff;
+    }
+
+    .phone-note {
+      display: none;
+    }
+
+    .header-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .back-btn {
+      width: 42px;
+      height: 42px;
+      border-radius: 14px;
+      border: 1px solid var(--line);
+      background: rgba(255,255,255,.04);
+      color: var(--text);
+      font-size: 22px;
+    }
+
+    .product-hero {
+      background: linear-gradient(180deg, #1c1d22, #23252d);
+      border-radius: 28px;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-strong);
+      padding: 18px 18px 20px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .product-hero::before {
+      content: "";
+      position: absolute;
+      width: 260px;
+      height: 260px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(255,255,255,.08), transparent 62%);
+      left: 50%;
+      top: 10px;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+
+    .product-image-wrap {
+      width: 100%;
+      height: 250px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .product-image-wrap img {
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 22px 32px rgba(0,0,0,.35));
+    }
+
+    .product-title {
+      margin: 8px 0 0;
+      font-size: 28px;
+      line-height: 1.08;
+      font-weight: 900;
+      letter-spacing: -.05em;
+      color: var(--yellow);
+      position: relative;
+      z-index: 1;
+    }
+
+    .product-sub {
+      display: none;
+    }
+
+    .question-card {
+      padding: 18px;
+    }
+
+    .question-title {
+      margin: 0 0 14px;
+      font-size: 18px;
+      line-height: 1.2;
+      font-weight: 900;
+      letter-spacing: -.03em;
+    }
+
+    .memory-row,
+    .yesno-row {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .choice-btn {
+      min-width: 82px;
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid rgba(255,255,255,.1);
+      background: rgba(255,255,255,.03);
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 800;
+      transition: all .18s ease;
+    }
+
+    .choice-btn.active {
+      background: linear-gradient(180deg, var(--yellow), var(--yellow-2));
+      color: #1f1f24;
+      border-color: transparent;
+      box-shadow: 0 14px 24px rgba(245,184,37,.22);
+    }
+
+    .yesno-row .choice-btn {
+      flex: 1 1 0;
+      min-width: 0;
+    }
+
+    .terms-card {
+      padding: 18px;
+      border-radius: 24px;
+      background: linear-gradient(180deg, #1e2026, #1a1c22);
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow);
+    }
+
+    .slider-wrap {
+      margin-top: 8px;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      appearance: none;
+      height: 10px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(245,184,37,.85), rgba(245,184,37,.85)) 0/0% 100% no-repeat, rgba(255,255,255,.08);
+      outline: none;
+      transition: background-size .18s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      appearance: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--yellow), var(--yellow-2));
+      border: 4px solid #111216;
+      box-shadow: 0 8px 18px rgba(245,184,37,.28);
+      cursor: pointer;
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: linear-gradient(180deg, var(--yellow), var(--yellow-2));
+      border: 4px solid #111216;
+      box-shadow: 0 8px 18px rgba(245,184,37,.28);
+      cursor: pointer;
+    }
+
+    .term-labels {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 14px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .current-term {
+      margin-top: 12px;
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--yellow);
+      text-align: center;
+    }
+
+    .ok-btn {
+      margin-top: auto;
+      width: 100%;
+      border: none;
+      border-radius: 20px;
+      padding: 18px 20px;
+      background: linear-gradient(90deg, var(--yellow), var(--yellow-2));
+      color: #1c1d22;
+      font-size: 18px;
+      font-weight: 900;
+      box-shadow: 0 18px 28px rgba(245,184,37,.24);
+      transition: transform .18s ease, opacity .18s ease;
+    }
+
+    .ok-btn:active { transform: scale(.985); }
+    .ok-btn:disabled { opacity: .42; box-shadow: none; }
+
+    .success {
+      position: absolute;
+      inset: 0;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+      background: radial-gradient(circle at center, rgba(17,18,22,.95), rgba(10,10,12,.98));
+      z-index: 25;
+      overflow: hidden;
+    }
+
+    .success.show { display: flex; }
+
+    .confetti,
+    .bursts {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .confetti-piece {
+      position: absolute;
+      top: -20px;
+      width: 10px;
+      height: 18px;
+      border-radius: 4px;
+      opacity: 0;
+      animation: fall 1.9s linear forwards;
+    }
+
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); opacity: 0; }
+      8% { opacity: 1; }
+      78% { opacity: 1; }
+      100% { transform: translateY(145vh) rotate(860deg); opacity: 0; }
+    }
+
+    .burst {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+    }
+
+    .spark {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      width: 4px;
+      height: 28px;
+      border-radius: 999px;
+      opacity: 0;
+      animation: spark .92s ease-out forwards;
+    }
+
+    @keyframes spark {
+      0% { transform: translate(-50%, -50%) scale(.3); opacity: 0; }
+      18% { opacity: 1; }
+      100% { transform: translate(-50%, -50%) scale(1.12); opacity: 0; }
+    }
+
+    .pack {
+      width: 210px;
+      height: 190px;
+      position: relative;
+      z-index: 2;
+    }
+
+    .shipping-shadow {
+      position: absolute;
+      left: 32px;
+      right: 32px;
+      bottom: 16px;
+      height: 20px;
+      background: radial-gradient(circle, rgba(0,0,0,.24), transparent 70%);
+      border-radius: 999px;
+      filter: blur(3px);
+    }
+
+    .box-bottom {
+      position: absolute;
+      left: 34px;
+      right: 34px;
+      bottom: 28px;
+      height: 74px;
+      background: linear-gradient(180deg, #dca06d, #b97643);
+      border-radius: 8px 8px 16px 16px;
+      box-shadow: 0 18px 30px rgba(146,92,49,.28);
+      overflow: hidden;
+    }
+
+    .box-bottom::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 100%;
+      background: rgba(125,76,37,.45);
+    }
+
+    .box-side-left,
+    .box-side-right {
+      position: absolute;
+      top: -16px;
+      width: 26px;
+      height: 22px;
+      background: linear-gradient(180deg, #dfaa79, #c6844f);
+    }
+
+    .box-side-left {
+      left: 0;
+      border-radius: 8px 2px 0 0;
+      transform: skewY(18deg);
+    }
+
+    .box-side-right {
+      right: 0;
+      border-radius: 2px 8px 0 0;
+      transform: skewY(-18deg);
+    }
+
+    .box-inner {
+      position: absolute;
+      left: 44px;
+      right: 44px;
+      bottom: 92px;
+      height: 42px;
+      background: linear-gradient(180deg, #ffffff, #f6f3ef);
+      border-radius: 10px;
+      border: 1px solid rgba(0,0,0,.05);
+      box-shadow: inset 0 -8px 12px rgba(0,0,0,.04);
+    }
+
+    .phone-stack {
+      position: absolute;
+      left: 58px;
+      right: 58px;
+      bottom: 100px;
+      height: 54px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 5px;
+      animation: stackDrop .48s ease forwards;
+    }
+
+    .mini-phone {
+      width: 24px;
+      height: 44px;
+      border-radius: 8px;
+      background: linear-gradient(180deg, #2c2c31, #111115);
+      border: 2px solid #efefef;
+      box-shadow: 0 8px 16px rgba(0,0,0,.18);
+    }
+
+    .mini-phone:nth-child(2) { transform: translateY(-4px); }
+
+    .lid-back {
+      position: absolute;
+      left: 34px;
+      right: 34px;
+      bottom: 102px;
+      height: 16px;
+      background: #b97745;
+      border-radius: 6px 6px 0 0;
+    }
+
+    .lid-main {
+      position: absolute;
+      left: 24px;
+      right: 24px;
+      bottom: 102px;
+      height: 28px;
+      background: linear-gradient(180deg, #e3ad7d, #c9854d);
+      border-radius: 10px 10px 4px 4px;
+      transform-origin: bottom center;
+      animation: lidClose .68s cubic-bezier(.2,.9,.18,1.04) .14s forwards;
+      box-shadow: 0 10px 16px rgba(120,72,35,.16);
+    }
+
+    .lid-main::before {
+      content: "";
+      position: absolute;
+      left: 50%;
+      top: 0;
+      transform: translateX(-50%);
+      width: 8px;
+      height: 100%;
+      background: rgba(125,76,37,.42);
+      border-radius: 4px;
+    }
+
+    @keyframes stackDrop {
+      0% { transform: translateY(-24px); opacity: 0; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+
+    @keyframes lidClose {
+      0% { transform: rotateX(-88deg) translateY(-10px); }
+      100% { transform: rotateX(0deg) translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <section class="screen active" id="screenList">
+      <div class="topbar">
+        <div class="brand">Shop</div>
+        <button class="icon-btn" type="button">⌕</button>
+      </div>
+
+      <div class="search-bar">⌕ <span>iphone</span></div>
+
+      <div class="hero-banner">
+        <h2>A new phone might be more affordable than you think!</h2>
+      </div>
+
+      <h2 class="section-title">Choose your phone</h2>
+
+      <div class="phone-grid" id="phoneGrid"></div>
+    </section>
+
+    <section class="screen" id="screenDetails">
+      <div class="header-row">
+        <button class="back-btn" id="backBtn" type="button">‹</button>
+        <div class="brand" style="font-size:22px;">Product</div>
+      </div>
+
+      <div class="product-hero">
+        <div class="product-image-wrap">
+          <img id="productImage" src="" alt="Selected phone" />
+        </div>
+        <h1 class="product-title" id="productTitle">iPhone</h1>
+        <p class="product-sub">Choose memory, decide if you need a case, and set the term that fits you best.</p>
+      </div>
+
+      <div class="question-card">
+        <h3 class="question-title">Storage</h3>
+        <div class="memory-row" id="memoryRow">
+          <button class="choice-btn" type="button" data-memory="128 GB">128 GB</button>
+          <button class="choice-btn" type="button" data-memory="256 GB">256 GB</button>
+          <button class="choice-btn" type="button" data-memory="512 GB">512 GB</button>
+        </div>
+      </div>
+
+      <div class="question-card">
+        <h3 class="question-title">Do you need case?</h3>
+        <div class="yesno-row" id="caseRow">
+          <button class="choice-btn" type="button" data-case="Yes">YES</button>
+          <button class="choice-btn" type="button" data-case="No">NO</button>
+        </div>
+      </div>
+
+      <div class="terms-card">
+        <h3 class="question-title">Terms</h3>
+        <div class="slider-wrap">
+          <input type="range" id="termsRange" min="0" max="3" step="1" value="0" />
+          <div class="term-labels">
+            <span>4 months</span>
+            <span>6 months</span>
+            <span>8 months</span>
+            <span>10 months</span>
+          </div>
+          <div class="current-term" id="currentTerm">Selected: 4 months</div>
+        </div>
+      </div>
+
+      <button class="ok-btn" id="okBtn" disabled>OK</button>
+    </section>
+
+    <div class="success" id="successScreen">
+      <div class="confetti" id="confetti"></div>
+      <div class="bursts" id="bursts"></div>
+      <div class="pack">
+        <div class="shipping-shadow"></div>
+        <div class="box-inner"></div>
+        <div class="phone-stack">
+          <div class="mini-phone"></div>
+          <div class="mini-phone"></div>
+          <div class="mini-phone"></div>
+        </div>
+        <div class="lid-back"></div>
+        <div class="lid-main"></div>
+        <div class="box-bottom">
+          <div class="box-side-left"></div>
+          <div class="box-side-right"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const phones = [
+      { id: 1, name: 'iPhone 17 Pro Max', note: 'Titanium finish', image: 'https://i.pinimg.com/736x/cf/e5/6f/cfe56f54c728ff0bd8ac479e1a54d494.jpg' },
+      { id: 2, name: 'iPhone 17 Pro Max', note: 'Shadow black', image: 'https://i.pinimg.com/736x/d0/35/5f/d0355f086233805f5cbe3881ea05f241.jpg' },
+      { id: 3, name: 'iPhone 17 Pro Max', note: 'Premium silver', image: 'https://i.pinimg.com/1200x/23/0c/98/230c982b5e2edea7837f6fc5b219b493.jpg' },
+      { id: 4, name: 'iPhone 17', note: 'Clean silver', image: 'https://i.pinimg.com/736x/b4/60/01/b460013515f7188d4347b3bfb496941c.jpg' },
+      { id: 5, name: 'iPhone 17', note: 'Light edition', image: 'https://i.pinimg.com/736x/41/9f/52/419f52570e0d11e92734cf01d776917c.jpg' },
+      { id: 6, name: 'iPhone 17', note: 'Minimal style', image: 'https://i.pinimg.com/736x/57/66/28/576628a21604a7c20527dcdacb9b0ff0.jpg' },
+      { id: 7, name: 'iPhone 17', note: 'Classic white', image: 'https://i.pinimg.com/1200x/b2/97/00/b29700100e07725b38c17b1c3965f49f.jpg' },
+      { id: 8, name: 'iPhone 17 Air', note: 'Ultra thin', image: 'https://i.pinimg.com/1200x/ff/9d/55/ff9d55d464f5c5e7802e974c18158325.jpg' },
+      { id: 9, name: 'iPhone 17 Air', note: 'Cloud silver', image: 'https://i.pinimg.com/736x/fc/21/d3/fc21d386dfd9d667d8a0361be71f45f3.jpg' },
+      { id: 10, name: 'iPhone 17 Air', note: 'Slim matte', image: 'https://i.pinimg.com/736x/5b/a7/67/5ba767dd857128d19c72680f02fcb5e3.jpg' }
+    ];
+
+    const screenList = document.getElementById('screenList');
+    const screenDetails = document.getElementById('screenDetails');
+    const phoneGrid = document.getElementById('phoneGrid');
+    const productImage = document.getElementById('productImage');
+    const productTitle = document.getElementById('productTitle');
+    const backBtn = document.getElementById('backBtn');
+    const memoryRow = document.getElementById('memoryRow');
+    const caseRow = document.getElementById('caseRow');
+    const termsRange = document.getElementById('termsRange');
+    const currentTerm = document.getElementById('currentTerm');
+    const okBtn = document.getElementById('okBtn');
+    const successScreen = document.getElementById('successScreen');
+    const confetti = document.getElementById('confetti');
+    const bursts = document.getElementById('bursts');
+
+    const termValues = ['4 months', '6 months', '8 months', '10 months'];
+    let selectedPhone = null;
+    let selectedMemory = null;
+    let caseChoice = null;
+
+    function renderPhones() {
+      phoneGrid.innerHTML = '';
+      phones.forEach(phone => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'phone-card';
+        card.innerHTML = `
+          <div class="thumb"><img src="${phone.image}" alt="${phone.name}" /></div>
+          <div class="phone-name">${phone.name}</div>
+        `;
+        card.addEventListener('click', () => openPhone(phone));
+        phoneGrid.appendChild(card);
+      });
+    }
+
+    function openPhone(phone) {
+      selectedPhone = phone;
+      selectedMemory = null;
+      caseChoice = null;
+      productImage.src = phone.image;
+      productTitle.textContent = phone.name;
+      memoryRow.querySelectorAll('.choice-btn').forEach(btn => btn.classList.remove('active'));
+      caseRow.querySelectorAll('.choice-btn').forEach(btn => btn.classList.remove('active'));
+      termsRange.value = 0;
+      updateSliderFill();
+      currentTerm.textContent = 'Selected: 4 months';
+      validate();
+      screenList.classList.remove('active');
+      screenDetails.classList.add('active');
+    }
+
+    function validate() {
+      okBtn.disabled = !(selectedPhone && selectedMemory && caseChoice);
+    }
+
+    memoryRow.addEventListener('click', (event) => {
+      const btn = event.target.closest('.choice-btn');
+      if (!btn) return;
+      memoryRow.querySelectorAll('.choice-btn').forEach(item => item.classList.remove('active'));
+      btn.classList.add('active');
+      selectedMemory = btn.dataset.memory;
+      validate();
+    });
+
+    caseRow.addEventListener('click', (event) => {
+      const btn = event.target.closest('.choice-btn');
+      if (!btn) return;
+      caseRow.querySelectorAll('.choice-btn').forEach(item => item.classList.remove('active'));
+      btn.classList.add('active');
+      caseChoice = btn.dataset.case;
+      validate();
+    });
+
+    function updateSliderFill() {
+      const percent = (termsRange.value / 3) * 100;
+      termsRange.style.backgroundSize = `${percent}% 100%`;
+      currentTerm.textContent = `Selected: ${termValues[Number(termsRange.value)]}`;
+    }
+
+    termsRange.addEventListener('input', updateSliderFill);
+
+    backBtn.addEventListener('click', () => {
+      screenDetails.classList.remove('active');
+      screenList.classList.add('active');
+    });
+
+    function makeConfetti() {
+      confetti.innerHTML = '';
+      const colors = ['#f5b825', '#ffcd52', '#35b85c', '#ffffff', '#2a2c33'];
+      for (let i = 0; i < 240; i++) {
+        const piece = document.createElement('div');
+        piece.className = 'confetti-piece';
+        piece.style.left = Math.random() * 100 + '%';
+        piece.style.background = colors[Math.floor(Math.random() * colors.length)];
+        piece.style.animationDelay = (Math.random() * .55) + 's';
+        piece.style.animationDuration = (1.3 + Math.random() * 1.1) + 's';
+        piece.style.width = (6 + Math.random() * 10) + 'px';
+        piece.style.height = (10 + Math.random() * 16) + 'px';
+        confetti.appendChild(piece);
+      }
+    }
+
+    function makeBursts() {
+      bursts.innerHTML = '';
+      const colors = ['#f5b825', '#ffcd52', '#35b85c', '#ffffff', '#ff8a33'];
+      const points = [
+        { x: 12, y: 20 },
+        { x: 24, y: 34 },
+        { x: 50, y: 14 },
+        { x: 76, y: 28 },
+        { x: 88, y: 18 },
+        { x: 16, y: 62 },
+        { x: 34, y: 74 },
+        { x: 50, y: 82 },
+        { x: 68, y: 72 },
+        { x: 84, y: 60 }
+      ];
+
+      points.forEach((point, idx) => {
+        const burst = document.createElement('div');
+        burst.className = 'burst';
+        burst.style.left = point.x + '%';
+        burst.style.top = point.y + '%';
+        for (let i = 0; i < 12; i++) {
+          const spark = document.createElement('div');
+          spark.className = 'spark';
+          spark.style.background = colors[(i + idx) % colors.length];
+          spark.style.transform = `translate(-50%, -50%) rotate(${i * 30}deg) translateY(-18px)`;
+          spark.style.animationDelay = `${idx * 0.08}s`;
+          burst.appendChild(spark);
+        }
+        bursts.appendChild(burst);
+      });
+    }
+
+    okBtn.addEventListener('click', () => {
+      successScreen.classList.add('show');
+      makeConfetti();
+      makeBursts();
+    });
+
+    renderPhones();
+    updateSliderFill();
+  </script>
+</body>
+</html>
